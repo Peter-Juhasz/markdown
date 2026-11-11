@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Primitives;
 using PeterJuhasz.Text.Html.Writer;
 using System.Buffers;
+using System.Globalization;
 using PeterJuhasz.Text.Markdown.Model;
 using PeterJuhasz.Text.Markdown.Parsing;
 
@@ -35,10 +36,10 @@ internal sealed class TestMarkdownStringTranslator(HtmlWriter<ArrayBufferWriter<
 		Writer.CloseElement();
 	}
 
-	protected override void VisitEmojiAlias(Node node, StringSegment alias)
+	protected override void VisitEmojiAlias(Node node, StringSegment emojiAlias)
 	{
 		Writer.OpenElement("emoji");
-		Writer.WriteText(alias);
+		Writer.WriteText(emojiAlias);
 		Writer.CloseElement();
 	}
 
@@ -80,7 +81,7 @@ internal sealed class TestMarkdownStringTranslator(HtmlWriter<ArrayBufferWriter<
 	protected override void VisitFootnoteContent(Node node, int number)
 	{
 		Span<char> id = stackalloc char[11];
-		number.TryFormat(id, out var formatted);
+		number.TryFormat(id, out var formatted, provider: CultureInfo.InvariantCulture);
 
 		Writer.OpenElement("footnote");
 		Writer.WriteAttribute("id", id[..formatted]);

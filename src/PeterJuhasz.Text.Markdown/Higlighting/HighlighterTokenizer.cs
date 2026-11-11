@@ -8,7 +8,7 @@ namespace PeterJuhasz.Text.Markdown.Higlighting;
 public class HighlighterTokenizer
 {
 	private static readonly CompareInfo _compareInfo = CultureInfo.CurrentCulture.CompareInfo;
-	private static string? _lastMatch = default;
+	private static string? _lastMatch;
 
 	public static ImmutableArray<InlineNode> Highlight(string text, string searchText)
 	{

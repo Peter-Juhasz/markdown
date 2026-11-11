@@ -101,7 +101,7 @@ internal sealed class NoopInplaceMarkdownVisitor : InplaceMarkdownVisitor
 
 	protected override void VisitEmbed(Node node, Segment scheme, Segment id) => Count++;
 
-	protected override void VisitEmojiAlias(Node node, Segment alias) => Count++;
+	protected override void VisitEmojiAlias(Node node, Segment emojiAlias) => Count++;
 
 	protected override void VisitEmojiSmiley(Node node, Segment smiley) => Count++;
 

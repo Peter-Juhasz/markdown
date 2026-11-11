@@ -47,9 +47,9 @@ public class ModelMarkdownTranslator : InplaceMarkdownVisitor
 		base.VisitDocument(node);
 	}
 
-	protected override void VisitHeading(Node node, int depth)
+	protected override void VisitHeading(Node node, int level)
 	{
-		var heading = new HeadingNode(depth, DrainInner(node, ref _inlineParent));
+		var heading = new HeadingNode(level, DrainInner(node, ref _inlineParent));
 		_blockParent.Add(heading);
 	}
 
@@ -181,13 +181,13 @@ public class ModelMarkdownTranslator : InplaceMarkdownVisitor
 
 	protected override void VisitText(Node node, Segment text) => _inlineParent.Add(new TextNode(Decode(text)));
 
-	protected override void VisitEmojiAlias(Node node, Segment alias)
+	protected override void VisitEmojiAlias(Node node, Segment emojiAlias)
 	{
 		_emojiAliasNodeCache ??= new(StringComparer.Ordinal);
 		var lookup = _emojiAliasNodeCache.GetAlternateLookup<ReadOnlySpan<char>>();
-		if (!lookup.TryGetValue(alias.AsSpan(), out var model))
+		if (!lookup.TryGetValue(emojiAlias.AsSpan(), out var model))
 		{
-			var text = alias.Value!;
+			var text = emojiAlias.Value!;
 			model = new EmojiAliasNode(text);
 			_emojiAliasNodeCache.Add(text, model);
 		}

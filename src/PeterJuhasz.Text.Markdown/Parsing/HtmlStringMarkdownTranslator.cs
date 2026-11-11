@@ -167,7 +167,7 @@ public class HtmlStringMarkdownTranslator<TWriter> : InplaceMarkdownVisitor wher
 		Writer.CloseElement();
 	}
 
-	protected override void VisitEmbed(Node node, Segment type, Segment id)
+	protected override void VisitEmbed(Node node, Segment scheme, Segment id)
 	{
 
 	}
@@ -187,10 +187,10 @@ public class HtmlStringMarkdownTranslator<TWriter> : InplaceMarkdownVisitor wher
 		WriteTextFromMarkdown(text);
 	}
 
-	protected override void VisitEmojiAlias(Node node, Segment alias)
+	protected override void VisitEmojiAlias(Node node, Segment emojiAlias)
 	{
 		Writer.WriteText(":");
-		Writer.WriteText(alias);
+		Writer.WriteText(emojiAlias);
 		Writer.WriteText(":");
 	}
 

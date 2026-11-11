@@ -52,7 +52,7 @@ public abstract partial class InplaceMarkdownVisitor
 
 	protected abstract void VisitText(Node node, Segment text);
 
-	protected abstract void VisitEmojiAlias(Node node, Segment alias);
+	protected abstract void VisitEmojiAlias(Node node, Segment emojiAlias);
 
 	protected abstract void VisitEmojiSmiley(Node node, Segment smiley);
 
@@ -108,7 +108,7 @@ public abstract partial class InplaceMarkdownVisitor
 	/// </summary>
 	public const int MaxListNestingDepth = 16;
 
-	private NodeType _disallowedNodeTypes = default;
+	private NodeType _disallowedNodeTypes;
 	private TableCellAlignment?[]? _tableColumnAlignments;
 	private int _listNestingDepth;
 
