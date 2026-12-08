@@ -160,6 +160,15 @@ public static partial class Parser
 								return true;
 							}
 
+						// image, which is a link marked by the character before it, so that character
+						// must not be consumed by the previous node yet, nor be escaped
+						case SyntaxFacts.LinkTextStartDelimiter when nextDelimiterIndex - 1 >= _processedIndex && !SyntaxFacts.IsEscaped(inline, nextDelimiterIndex - 1) && TryParseImage(inline.Subsegment(nextDelimiterIndex - 1), out var image) && !disallowedNodeTypes.HasFlag(NodeType.Image):
+							{
+								_next = image;
+								_processedIndex = image.FullSegment.ToRelativeOffset(inline) + image.FullSegment.Length;
+								return true;
+							}
+
 						// link
 						case SyntaxFacts.LinkTextStartDelimiter when TryParseLink(inline.Subsegment(nextDelimiterIndex), out var node) && !disallowedNodeTypes.HasFlag(NodeType.Link):
 							{
@@ -361,6 +370,30 @@ public static partial class Parser
 		urlEndIndex += 1;
 		var segment = inline.Subsegment(..urlEndIndex);
 		node = new(NodeType.Link, segment);
+		return true;
+	}
+
+	/// <summary>
+	/// Parses an image, which is written as a link marked by an exclamation mark, like <c>![alt text](url "title")</c>.
+	/// </summary>
+	/// <remarks>
+	/// The alternative text is not parsed as inline content, as it is never shown as formatted text.
+	/// </remarks>
+	internal static bool TryParseImage(Segment inline, out Node node)
+	{
+		if (inline.Length == 0 || inline[0] != SyntaxFacts.ImageStartDelimiter)
+		{
+			node = default;
+			return false;
+		}
+
+		if (!TryParseLink(inline.Subsegment(1), out var link))
+		{
+			node = default;
+			return false;
+		}
+
+		node = new(NodeType.Image, inline.Subsegment(..(link.FullSegment.Length + 1)));
 		return true;
 	}
 
@@ -874,6 +907,22 @@ public static partial class Parser
 		var contentStartIndex = node.FullSegment.IndexOf(SyntaxFacts.FootnoteEndDelimiter) + 2;
 		return node.FullSegment.Subsegment(contentStartIndex).Trim();
 	}
+
+	/// <summary>
+	/// Gets the alternative text of an image, like <c>alt text</c> of <c>![alt text](url)</c>.
+	/// </summary>
+	public static Segment GetImageAltText(this Node node) => node.FullSegment.Subsegment(2..node.GetImageAltTextEndIndex());
+
+	/// <summary>
+	/// Gets the URL and the optional title of an image in a single pass.
+	/// </summary>
+	public static void GetImageTarget(this Node node, out Segment url, out Segment title) =>
+		SplitLinkTarget(node.FullSegment.Subsegment((node.GetImageAltTextEndIndex() + 2)..^1), out url, out title);
+
+	/// <summary>
+	/// Gets the index of the delimiter which closes the alternative text of an image.
+	/// </summary>
+	private static int GetImageAltTextEndIndex(this Node node) => node.FullSegment.IndexOfNonEscaped(SyntaxFacts.LinkTextEndDelimiter, 2);
 
 	/// <summary>
 	/// Gets the URL of a link, without its optional title.

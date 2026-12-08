@@ -144,6 +144,16 @@ public class ModelMarkdownTranslator : InplaceMarkdownVisitor
 		_inlineParent.Add(link);
 	}
 
+	protected override void VisitImage(Node node, Segment altText, Segment url, Segment title)
+	{
+		var image = new ImageNode(
+			AltText: Decode(altText),
+			Url: url.Value!,
+			Title: title.Length > 0 ? Decode(title) : null
+		);
+		_inlineParent.Add(image);
+	}
+
 	protected override void VisitEmbed(Node node, Segment scheme, Segment id)
 	{
 		var heading = new EmbedNode(Intern(scheme), id.Value!);

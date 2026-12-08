@@ -167,6 +167,18 @@ public class HtmlStringMarkdownTranslator<TWriter> : InplaceMarkdownVisitor wher
 		Writer.CloseElement();
 	}
 
+	protected override void VisitImage(Node node, Segment altText, Segment url, Segment title)
+	{
+		Writer.OpenElement("img");
+		Writer.WriteAttribute("src", url);
+		WriteAttributeFromMarkdown("alt", altText);
+		if (title.Length > 0)
+		{
+			WriteAttributeFromMarkdown("title", title);
+		}
+		Writer.CloseElement();
+	}
+
 	protected override void VisitEmbed(Node node, Segment scheme, Segment id)
 	{
 

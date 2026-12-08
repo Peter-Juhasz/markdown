@@ -38,6 +38,7 @@ public abstract class DocumentObjectModelVisitor
 	protected virtual void Visit(UrlNode node) { }
 	protected virtual void Visit(AngleBracketUrlNode node) => Visit((UrlNode)node);
 	protected virtual void Visit(LinkNode node) => VisitInner(node);
+	protected virtual void Visit(ImageNode node) { }
 	protected virtual void Visit(EmojiAliasNode node) { }
 	protected virtual void Visit(EmojiSmileyNode node) { }
 	protected virtual void Visit(MentionNode node) { }
@@ -109,6 +110,10 @@ public abstract class DocumentObjectModelVisitor
 				break;
 
 			case LinkNode n:
+				Visit(n);
+				break;
+
+			case ImageNode n:
 				Visit(n);
 				break;
 

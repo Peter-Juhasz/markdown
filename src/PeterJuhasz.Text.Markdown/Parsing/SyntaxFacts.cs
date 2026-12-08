@@ -19,6 +19,8 @@ public static class SyntaxFacts
 
 	public const char LinkTextStartDelimiter = '[';
 
+	public const char ImageStartDelimiter = '!';
+
 	public const char LinkTextEndDelimiter = ']';
 
 	public const char LinkUrlStartDelimiter = '(';

@@ -48,6 +48,8 @@ public abstract partial class InplaceMarkdownVisitor
 
 	protected virtual void VisitLink(Node node, Segment url, Segment title) => VisitInner(node);
 
+	protected virtual void VisitImage(Node node, Segment altText, Segment url, Segment title) { }
+
 	protected abstract void VisitEmbed(Node node, Segment scheme, Segment id);
 
 	protected abstract void VisitText(Node node, Segment text);
@@ -172,6 +174,13 @@ public abstract partial class InplaceMarkdownVisitor
 				{
 					node.GetLinkTarget(out var url, out var title);
 					VisitLink(node, url, title);
+					break;
+				}
+
+			case NodeType.Image:
+				{
+					node.GetImageTarget(out var url, out var title);
+					VisitImage(node, node.GetImageAltText(), url, title);
 					break;
 				}
 
