@@ -28,6 +28,17 @@ public class ParserTests : TranslationTestBase
 	[TranslationDataRow("_underlined_ snippet", "<p><u>underlined</u> snippet</p>")]
 	[TranslationDataRow("test not _underlined snippet", "<p>test not _underlined snippet</p>")]
 	[TranslationDataRow(@"test _under\_lined_ snippet", "<p>test <u>under_lined</u> snippet</p>")]
+	[TranslationDataRow("first_second_third", "<p>first_second_third</p>")]
+	[TranslationDataRow("first__second__third", "<p>first__second__third</p>")]
+	[TranslationDataRow("1_2_3", "<p>1_2_3</p>")]
+	[TranslationDataRow("első_őszi_út", "<p>els&#x151;_&#x151;szi_&#xFA;t</p>")]
+	[TranslationDataRow("test not_underlined_ snippet", "<p>test not_underlined_ snippet</p>")]
+	[TranslationDataRow("test _not_underlined snippet", "<p>test _not_underlined snippet</p>")]
+	[TranslationDataRow("test _first_second_ snippet", "<p>test <u>first_second</u> snippet</p>")]
+	[TranslationDataRow("first_second_third _underlined_", "<p>first_second_third <u>underlined</u></p>")]
+	[TranslationDataRow("test (_underlined_), snippet", "<p>test (<u>underlined</u>), snippet</p>")]
+	[TranslationDataRow("test *_both_* snippet", "<p>test <i><u>both</u></i> snippet</p>")]
+	[TranslationDataRow("test _*both*_ snippet", "<p>test <u><i>both</i></u> snippet</p>")]
 
 	// strikethrough
 	[TranslationDataRow("test ~underlined~", "<p>test <s>underlined</s></p>")]

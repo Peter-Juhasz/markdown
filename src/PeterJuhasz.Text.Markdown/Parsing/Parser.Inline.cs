@@ -309,19 +309,39 @@ public static partial class Parser
 		return true;
 	}
 
+	/// <summary>
+	/// Parses an underlined text, whose delimiters are recognized only at word boundaries, so that names like
+	/// <c>first_second_third</c> are left intact.
+	/// </summary>
 	internal static bool TryParseUnderline(Segment inline, out Node node)
 	{
-		var endIndex = inline.IndexOfNonEscaped(SyntaxFacts.Underlined, 1) + 1;
-		if (endIndex == 0)
+		// an underscore inside or at the end of a word can't open
+		if (IsWordCharacter(inline.PeekPreviousOutOfBoundsSafe()))
 		{
 			node = default;
 			return false;
 		}
 
-		var segment = inline.Subsegment(..endIndex);
+		// an underscore inside or at the start of a word can't close, so look for a later one
+		var closingIndex = inline.IndexOfNonEscaped(SyntaxFacts.Underlined, 1);
+		while (closingIndex != -1 && IsWordCharacter(inline.PeekNextSafe(closingIndex)))
+		{
+			closingIndex = inline.IndexOfNonEscaped(SyntaxFacts.Underlined, closingIndex + 1);
+		}
+
+		if (closingIndex == -1)
+		{
+			node = default;
+			return false;
+		}
+
+		var segment = inline.Subsegment(..(closingIndex + 1));
 		node = new(NodeType.Underline, segment);
 		return true;
 	}
+
+	// an underscore counts as a part of the word, so that a run of them inside a name is not a boundary either
+	private static bool IsWordCharacter(char ch) => Char.IsLetterOrDigit(ch) || ch == SyntaxFacts.Underlined;
 
 	internal static bool TryParseStrikethrough(Segment inline, out Node node)
 	{
